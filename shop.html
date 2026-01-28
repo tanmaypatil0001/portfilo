@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shop - Trendy Tees</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- AUTH PAGE: shown first -->
+  <div id="auth-page" class="min-h-screen flex flex-col justify-center items-center bg-blue-100 p-6">
+    <div class="bg-white p-8 rounded shadow-md w-full max-w-md">
+      <h1 class="text-3xl font-bold mb-6 text-center">Welcome to Trendy Tees</h1>
+
+      <!-- Tabs -->
+      <div class="flex justify-center mb-6 space-x-4">
+        <button id="login-tab" class="border-b-2 border-blue-600 pb-2 font-semibold" onclick="showAuthForm('login')">Login</button>
+        <button id="register-tab" class="pb-2 text-gray-600" onclick="showAuthForm('register')">Register</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="login-form" onsubmit="event.preventDefault(); handleLogin();" class="">
+        <label for="login-email" class="block font-medium mb-1">Email</label>
+        <input type="email" id="login-email" required class="border p-2 w-full mb-4" placeholder="you@example.com" />
+        <label for="login-password" class="block font-medium mb-1">Password</label>
+        <input type="password" id="login-password" required class="border p-2 w-full mb-6" placeholder="********" />
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-full">Login</button>
+      </form>
+
+      <!-- Register form -->
+      <form id="register-form" onsubmit="event.preventDefault(); handleRegister();" class="hidden">
+        <label for="register-email" class="block font-medium mb-1">Email</label>
+        <input type="email" id="register-email" required class="border p-2 w-full mb-4" placeholder="you@example.com" />
+        <label for="register-password" class="block font-medium mb-1">Password</label>
+        <input type="password" id="register-password" required class="border p-2 w-full mb-4" placeholder="********" />
+        <label for="register-password-confirm" class="block font-medium mb-1">Confirm Password</label>
+        <input type="password" id="register-password-confirm" required class="border p-2 w-full mb-6" placeholder="********" />
+        <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 w-full">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SHOP CONTENT: hidden initially -->
+  <div id="shop-content" class="hidden">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md p-4 flex justify-between items-center">
+      <div class="text-2xl font-bold">🧢 Trendy Tees</div>
+      <div class="space-x-6 hidden md:flex items-center" id="nav-links">
+        <a href="#" class="hover:text-blue-500">Home</a>
+        <a href="#products" class="hover:text-blue-500">Products</a>
+        <button onclick="toggleCart()" class="hover:text-blue-500">Cart 🛒 (<span id="cart-count">0</span>)</button>
+        <button onclick="viewHistory()" id="view-history-btn" class="hover:text-purple-600">View History</button>
+        <button onclick="handleLogout()" class="hover:text-red-500 border px-3 py-1 rounded ml-4">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-blue-200 text-center py-10">
+      <h1 class="text-4xl font-bold">Trendy Tees for Everyone</h1>
+      <p class="mt-2 text-lg">Fresh looks. Great prices.</p>
+    </header>
+
+    <!-- Filter Section -->
+    <section class="p-6">
+      <label for="price-filter" class="mr-4">Filter by Price:</label>
+      <select id="price-filter" class="border p-2" onchange="renderProducts()">
+        <option value="all">All</option>
+        <option value="0-500">₹0 - ₹500</option>
+        <option value="500-1000">₹500 - ₹1000</option>
+        <option value="1000+">₹1000+</option>
+      </select>
+    </section>
+
+    <!-- Product Listing -->
+    <section id="products" class="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <!-- Products will be rendered here -->
+    </section>
+
+    <!-- Cart Sidebar -->
+    <div id="cart" class="fixed top-0 right-0 w-80 h-full bg-white shadow-lg p-6 hidden flex-col z-50 overflow-y-auto">
+      <h2 class="text-xl font-bold mb-4">Your Cart</h2>
+      <div id="cart-items" class="space-y-4"></div>
+
+      <!-- Delivery Option -->
+      <div class="mt-4">
+        <label for="delivery-option" class="block font-medium mb-1">Delivery Option:</label>
+        <select id="delivery-option" class="border p-2 w-full">
+          <option value="standard">Standard Delivery (3–5 days)</option>
+          <option value="express">VIP Delivery (1–2 days)</option>
+        </select>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="mt-4">
+        <label for="payment-method" class="block font-medium mb-1">Payment Method:</label>
+        <select id="payment-method" class="border p-2 w-full" onchange="toggleUPI()">
+          <option value="cod">Cash on Delivery</option>
+          <option value="upi">UPI</option>
+          <option value="card">Credit/Debit Card</option>
+        </select>
+      </div>
+
+      <!-- UPI Scanner QR Code -->
+      <div id="upi-scanner" class="mt-4 hidden">
+        <label class="block font-medium mb-1">Scan to Pay:</label>
+        <img src="scan.jpeg" alt="UPI QR Code" class="w-48 h-48 object-contain border mx-auto">
+      </div>
+
+      <!-- Address Input -->
+      <div class="mt-4">
+        <label for="address" class="block font-medium mb-1">Delivery Address:</label>
+        <textarea id="address" class="border p-2 w-full" rows="3" placeholder="Enter your full address..."></textarea>
+      </div>
+
+      <!-- Email Input -->
+      <div class="mt-4">
+        <label for="email" class="block font-medium mb-1">Email Address:</label>
+        <input type="email" id="email" class="border p-2 w-full" placeholder="you@example.com" />
+      </div>
+
+      <!-- Mobile Input -->
+      <div class="mt-4">
+        <label for="mobile" class="block font-medium mb-1">Phone Number:</label>
+        <input type="tel" id="mobile" class="border p-2 w-full" placeholder="123-456-7890" />
+      </div>
+
+      <!-- Total and Checkout -->
+      <div class="mt-4">
+        <p class="text-lg">Total: ₹<span id="cart-total">0</span></p>
+        <button onclick="handleCheckout()" class="mt-4 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Checkout</button>
+      </div>
+    </div>
+
+    <!-- Order History Modal -->
+    <div id="history-modal" class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center hidden z-60">
+      <div class="bg-white rounded p-6 w-96 max-h-[80vh] overflow-y-auto">
+        <h3 class="text-xl font-bold mb-4">Order History</h3>
+        <div id="history-list" class="space-y-4">
+          <!-- History items here -->
+        </div>
+        <button onclick="closeHistory()" class="mt-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 w-full">Close</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center p-4 mt-10">
+      <p>&copy; 2025 Trendy Tees | <a href="#" class="underline">About</a> | <a href="#" class="underline">Contact</a> | <a href="#" class="underline">Terms</a></p>
+    </footer>
+  </div>
+
+  <script>
+    // PRODUCTS DATA
+    const products = [
+      { id: 1, name: "MI jersey", price: 499, image:"mi1.png" },
+      { id: 2, name: "MI jersey", price: 799, image: "mi2.png" },
+      { id: 3, name: "RCB jersey", price: 109, image: "rcb1.png" },
+      { id: 4, name: "RCB jersey", price: 129, image: "rcb2.png" },
+      { id: 5, name: "Men's Kurta", price: 699, image: "kurta.png" },
+      { id: 6, name: "Men's Kurta", price: 399, image: "kurta2.png" },
+      { id: 7, name: "CSK jersey", price: 999, image: "csk1.png" },
+      { id: 8, name: "CSK jersey", price: 549, image: "csk2.png" },
+    ];
+
+    // CART STATE
+    let cart = {};
+    let currentUser = null;
+
+    // LocalStorage keys
+    const USERS_KEY = 'trendyTeesUsers';    // stores array of users {email, password}
+    const ORDERS_KEY = 'trendyTeesOrders';  // stores object {email: [orders]}
+
+    // Load users from localStorage or empty array
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+    }
+
+    // Save users to localStorage
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    // Get orders object from storage
+    function getOrders() {
+      return JSON.parse(localStorage.getItem(ORDERS_KEY)) || {};
+    }
+
+    // Save orders object to storage
+    function saveOrders(orders) {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    }
+
+    // Show Login or Register form
+    function showAuthForm(form) {
+      document.getElementById('login-form').classList.toggle('hidden', form !== 'login');
+      document.getElementById('register-form').classList.toggle('hidden', form !== 'register');
+
+      document.getElementById('login-tab').classList.toggle('border-blue-600', form === 'login');
+      document.getElementById('login-tab').classList.toggle('text-gray-600', form !== 'login');
+      document.getElementById('register-tab').classList.toggle('border-blue-600', form === 'register');
+      document.getElementById('register-tab').classList.toggle('text-gray-600', form !== 'register');
+    }
+
+    // Handle user registration
+    function handleRegister() {
+      const email = document.getElementById('register-email').value.trim().toLowerCase();
+      const pass = document.getElementById('register-password').value;
+      const passConfirm = document.getElementById('register-password-confirm').value;
+
+      if (pass !== passConfirm) {
+        alert("Passwords do not match!");
+        return;
+      }
+
+      let users = getUsers();
+      if (users.find(u => u.email === email)) {
+        alert("Email already registered. Please login.");
+        showAuthForm('login');
+        return;
+      }
+
+      users.push({ email, password: pass });
+      saveUsers(users);
+
+      alert("Registration successful! Please login.");
+      showAuthForm('login');
+    }
+
+    // Handle user login
+    function handleLogin() {
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value;
+
+      let users = getUsers();
+      let user = users.find(u => u.email === email);
+
+      if (!user) {
+        alert("Email not registered. Please register first.");
+        showAuthForm('register');
+        return;
+      }
+
+      if (user.password !== pass) {
+        alert("Incorrect password.");
+        return;
+      }
+
+      currentUser = email;
+      localStorage.setItem('currentUser', currentUser);
+
+      alert(`Welcome back, ${currentUser}!`);
+      loadShop();
+    }
+
+    // Load shop UI after login
+    function loadShop() {
+      document.getElementById('auth-page').classList.add('hidden');
+      document.getElementById('shop-content').classList.remove('hidden');
+
+      // Show/hide nav items
+      document.getElementById('nav-links').classList.remove('hidden');
+      renderProducts();
+      updateCartUI();
+      document.getElementById('email').value = currentUser; // Prefill email in checkout form
+      document.getElementById('view-history-btn').style.display = 'inline-block';
+    }
+
+    // Logout function
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem('currentUser');
+      cart = {};
+      updateCartUI();
+      document.getElementById('shop-content').classList.add('hidden');
+      document.getElementById('auth-page').classList.remove('hidden');
+    }
+
+    // Render product list based on filter
+    function renderProducts() {
+      const container = document.getElementById('products');
+      const filter = document.getElementById('price-filter').value;
+
+      let filteredProducts = products;
+      if (filter !== 'all') {
+        if (filter === '0-500') {
+          filteredProducts = products.filter(p => p.price <= 500);
+        } else if (filter === '500-1000') {
+          filteredProducts = products.filter(p => p.price > 500 && p.price <= 1000);
+        } else if (filter === '1000+') {
+          filteredProducts = products.filter(p => p.price > 1000);
+        }
+      }
+
+      container.innerHTML = filteredProducts.map(p => `
+        <div class="bg-white rounded shadow p-4 flex flex-col">
+          <img src="${p.image}" alt="${p.name}" class="mb-4 object-cover h-48 w-full rounded" />
+          <h3 class="font-semibold text-lg mb-2">${p.name}</h3>
+          <p class="mb-4 text-blue-700 font-bold">₹${p.price}</p>
+          <button onclick="addToCart(${p.id})" class="mt-auto bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Add to Cart</button>
+        </div>
+      `).join('');
+    }
+
+    // Add item to cart
+    function addToCart(productId) {
+      if (!currentUser) {
+        alert("Please login or register first to add items to cart.");
+        return;
+      }
+      cart[productId] = (cart[productId] || 0) + 1;
+      updateCartUI();
+    }
+
+    // Remove item from cart
+    function removeFromCart(productId) {
+      if (cart[productId]) {
+        delete cart[productId];
+        updateCartUI();
+      }
+    }
+
+    // Update cart UI and count
+    function updateCartUI() {
+      const cartItemsContainer = document.getElementById('cart-items');
+      const cartCount = Object.values(cart).reduce((a,b) => a+b, 0);
+      document.getElementById('cart-count').innerText = cartCount;
+
+      if (cartCount === 0) {
+        cartItemsContainer.innerHTML = "<p>Your cart is empty.</p>";
+        document.getElementById('cart-total').innerText = "0";
+        return;
+      }
+
+      let total = 0;
+      cartItemsContainer.innerHTML = Object.entries(cart).map(([id, qty]) => {
+        const product = products.find(p => p.id == id);
+        const subTotal = product.price * qty;
+        total += subTotal;
+        return `
+          <div class="flex justify-between items-center">
+            <div>
+              <p class="font-semibold">${product.name}</p>
+              <p>₹${product.price} × ${qty} = ₹${subTotal}</p>
+            </div>
+            <button onclick="removeFromCart(${id})" class="text-red-600 hover:text-red-800 font-bold px-2">×</button>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('cart-total').innerText = total;
+    }
+
+    // Toggle cart visibility
+    function toggleCart() {
+      const cartEl = document.getElementById('cart');
+      cartEl.classList.toggle('hidden');
+    }
+
+    // Toggle UPI scanner visibility
+    function toggleUPI() {
+      const method = document.getElementById('payment-method').value;
+      document.getElementById('upi-scanner').style.display = method === 'upi' ? 'block' : 'none';
+    }
+
+    // Handle checkout
+    function handleCheckout() {
+      if (!currentUser) {
+        alert("You must be logged in to checkout.");
+        return;
+      }
+
+      const address = document.getElementById('address').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const mobile = document.getElementById('mobile').value.trim();
+
+      if (!address || !email || !mobile) {
+        alert("Please fill out delivery address, email, and phone number.");
+        return;
+      }
+
+      if (Object.keys(cart).length === 0) {
+        alert("Your cart is empty.");
+        return;
+      }
+
+      // Compose order data
+      const deliveryOption = document.getElementById('delivery-option').value;
+      const paymentMethod = document.getElementById('payment-method').value;
+
+      const orderItems = Object.entries(cart).map(([id, qty]) => {
+        const product = products.find(p => p.id == id);
+        return { id: product.id, name: product.name, price: product.price, quantity: qty };
+      });
+
+      const total = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+      const order = {
+        id: Date.now(),
+        date: new Date().toLocaleString(),
+        items: orderItems,
+        total,
+        deliveryOption,
+        paymentMethod,
+        address,
+        email,
+        mobile,
+      };
+
+      // Save order for current user
+      const allOrders = getOrders();
+      if (!allOrders[currentUser]) allOrders[currentUser] = [];
+      allOrders[currentUser].push(order);
+      saveOrders(allOrders);
+
+      alert("Order placed successfully!");
+
+      // Clear cart and form fields
+      cart = {};
+      updateCartUI();
+      document.getElementById('address').value = '';
+      document.getElementById('mobile').value = '';
+      // Email stays filled with user email for convenience
+      document.getElementById('delivery-option').value = 'standard';
+      document.getElementById('payment-method').value = 'cod';
+      toggleUPI();
+    }
+
+    // Show order history modal
+    function viewHistory() {
+      if (!currentUser) {
+        alert("Please login first to view order history.");
+        return;
+      }
+      const historyList = document.getElementById('history-list');
+      const allOrders = getOrders();
+      const userOrders = allOrders[currentUser] || [];
+
+      if (userOrders.length === 0) {
+        historyList.innerHTML = '<p>You have no past orders.</p>';
+      } else {
+        historyList.innerHTML = userOrders.map(order => `
+          <div class="border p-3 rounded shadow-sm">
+            <p><strong>Order ID:</strong> ${order.id}</p>
+            <p><strong>Date:</strong> ${order.date}</p>
+            <p><strong>Items:</strong></p>
+            <ul class="list-disc ml-5">
+              ${order.items.map(i => `<li>${i.name} × ${i.quantity} = ₹${i.price * i.quantity}</li>`).join('')}
+            </ul>
+            <p><strong>Total:</strong> ₹${order.total}</p>
+            <p><strong>Delivery:</strong> ${order.deliveryOption}</p>
+            <p><strong>Payment:</strong> ${order.paymentMethod}</p>
+            <p><strong>Address:</strong> ${order.address}</p>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('history-modal').classList.remove('hidden');
+    }
+
+    // Close history modal
+    function closeHistory() {
+      document.getElementById('history-modal').classList.add('hidden');
+    }
+
+    // On page load, check if user already logged in
+    window.onload = function() {
+      const savedUser = localStorage.getItem('currentUser');
+      if (savedUser) {
+        currentUser = savedUser;
+        loadShop();
+      }
+    }
+  </script>
+
+  <script src="confirm.html"></script>
+
+</body>
+</html>
